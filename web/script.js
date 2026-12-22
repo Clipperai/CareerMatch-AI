@@ -1,0 +1,17 @@
+const $=id=>document.getElementById(id);
+for(const [f,t] of [['rf','resume'],['jf','jd']]) $(f).onchange=async e=>{if(e.target.files[0])$(t).value=await e.target.files[0].text()};
+const SKILLS=['python','javascript','typescript','java','c++','sql','html','css','react','node','express','flask','django','fastapi','git','github','docker','aws','azure','gcp','linux','rest api','api','mongodb','postgresql','mysql','machine learning','deep learning','nlp','llm','gemini','openai','streamlit','pandas','numpy','tensorflow','pytorch','kubernetes','ci/cd','agile','communication','problem solving','data structures','algorithms','oop','dbms','operating systems','computer networks'];
+const found=t=>SKILLS.filter(s=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'([^a-z]|$)','i').test(t));
+function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J.filter(s=>!R.includes(s));
+ return{score:J.length?Math.round(m.length/J.length*100):0,matched:m,missing:x,gaps:x.slice(0,3),recommendations:x.slice(0,3).map(s=>`Learn ${s} + build one project using it`)||['Tailor resume bullets to this JD']};}
+function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';
+ for(const [id,a] of [['matched',d.matched],['missing',d.missing],['gaps',d.gaps],['recs',d.recommendations]])
+  $(id).innerHTML=(a?.length?a:['—']).map(x=>`<li>${String(x).replace(/[<>&]/g,'')}</li>`).join('');
+ $('status').textContent=note;}
+$('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value.trim();
+ if(!resume||!jd)return $('status').textContent='Paste both resume and job description.';
+ $('go').disabled=true;$('status').textContent='Analyzing with Gemini…';
+ try{const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd})});
+  const d=await r.json();if(!r.ok)throw Error(d.error||r.status);show(d,'✦ Gemini analysis');}
+ catch(e){show(local(resume,jd),'Gemini unavailable — local skill match shown.');}
+ $('go').disabled=false;};
