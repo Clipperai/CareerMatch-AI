@@ -29,9 +29,12 @@ function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J
   recommendations:x.length?x.slice(0,3).map(s=>`Learn ${s} + build one project using it`):['Tailor resume bullets to this JD']};}
 const arr=a=>Array.isArray(a)?a.map(String):a?[String(a)]:[];
 function show(d,note){const score=Math.max(0,Math.min(100,Math.round(+d.score)||0));
- $('out').hidden=false;$('score').textContent=score+'%';document.querySelector('.ring').style.setProperty('--p',score);
- for(const [id,a] of [['matched',d.matched],['missing',d.missing],['gaps',d.gaps],['recs',d.recommendations]])
+ $('out').hidden=false;document.querySelector('#out .ring').style.setProperty('--p',score);
+ const t0=performance.now();(function tick(t){const k=Math.min(1,(t-t0)/700);$('score').textContent=Math.round(score*k)+'%';if(k<1)requestAnimationFrame(tick);})(t0);
+ $('verdict').textContent=score>=80?'Strong match — apply with confidence.':score>=75?'In the target zone — close the small gaps.':score>=50?'Getting there — fix the missing skills below.':'Low match — build the gaps before applying.';
+ for(const [id,a] of [['matched',d.matched],['missing',d.missing],['gaps',d.gaps],['recs',d.recommendations]]){
   $(id).innerHTML=(arr(a).length?arr(a):['—']).map(x=>`<li>${x.replace(/[<>&]/g,'')}</li>`).join('');
+  $('n-'+id).textContent=arr(a).length?'· '+arr(a).length:'';}
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='all'));
  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=false);
  $('status').textContent=note;$('out').scrollIntoView({behavior:'smooth',block:'start'});}

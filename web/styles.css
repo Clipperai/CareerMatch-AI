@@ -50,3 +50,24 @@ footer{margin-top:54px;padding:24px 0 8px;border-top:1px solid #4a2f14;display:f
 footer b{color:#fff;font-size:20px}footer p{margin:6px 0 0}footer small{width:100%;color:#9a8a72;line-height:1.5}
 [hidden]{display:none!important}
 @media(max-width:700px){textarea{height:150px}.zone{padding:22px 10px}.tabs button{padding:7px 10px;font-size:13px}.cta{grid-template-columns:1fr 1.4fr}}
+/* Level 2 polish */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+html{scroll-behavior:smooth}::selection{background:#e8490f;color:#fff}
+.top{position:sticky;top:0;z-index:9;background:#0d0a06cc;backdrop-filter:blur(10px);border-bottom:1px solid #4a2f1455;padding:12px 4px}
+button,.choose,.feat,.zone,.drop{transition:transform .18s,border-color .18s,box-shadow .18s,filter .18s}
+button:active{transform:scale(.97)}:focus-visible{outline:2px solid #ffb020;outline-offset:2px}
+.choose:hover{transform:translateY(-2px);box-shadow:0 18px 44px #e8490f2b}
+.trust b{border:1px solid #4a2f14;background:#171008;border-radius:999px;padding:5px 12px;font-weight:600}
+.preview{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:rotate(2deg) translateY(-8px)}}
+.step{display:flex;align-items:center;gap:10px;font-size:17px;margin:2px 0 12px}
+.step em{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#e8490f,#ff8a00);font-size:14px}
+.drop:hover{border-color:#6b4423}.zone{background:#0d0a0655}
+.ring{transition:--p .7s ease}
+#verdict{font-size:19px;font-weight:800;color:#ffd166;margin:14px 0 4px}
+.n{color:#ffb020;font-size:15px}
+#out .grid>div{border-top:3px solid #ffb020}
+#out .grid>div[data-pane=missing],#out .grid>div[data-pane=gaps]{border-top-color:#e8490f}
+#out h2{font-size:19px}
+.feat:hover{transform:translateY(-3px);border-color:#6b4423;box-shadow:0 16px 36px #0009}
+#settings{animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
