@@ -4,7 +4,7 @@ const SKILLS=['python','javascript','typescript','java','c++','sql','html','css'
 const found=t=>SKILLS.filter(s=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'([^a-z]|$)','i').test(t));
 function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J.filter(s=>!R.includes(s));
  return{score:J.length?Math.round(m.length/J.length*100):0,matched:m,missing:x,gaps:x.slice(0,3),recommendations:x.slice(0,3).map(s=>`Learn ${s} + build one project using it`)||['Tailor resume bullets to this JD']};}
-function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';
+function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';document.querySelector('.ring').style.setProperty('--p',d.score);
  for(const [id,a] of [['matched',d.matched],['missing',d.missing],['gaps',d.gaps],['recs',d.recommendations]])
   $(id).innerHTML=(a?.length?a:['—']).map(x=>`<li>${String(x).replace(/[<>&]/g,'')}</li>`).join('');
  $('status').textContent=note;}
@@ -15,3 +15,6 @@ $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value
   const d=await r.json();if(!r.ok)throw Error(d.error||r.status);show(d,'✦ Gemini analysis');}
  catch(e){show(local(resume,jd),'Gemini unavailable — local skill match shown.');}
  $('go').disabled=false;};
+
+$('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click()};
+for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');const f=e.dataTransfer.files[0];if(f)$(el.dataset.t).value=await f.text()};}
