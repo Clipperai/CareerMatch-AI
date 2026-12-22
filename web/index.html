@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerMatch AI</title><link rel="stylesheet" href="styles.css"></head>
 <body><main>
 <h1>CareerMatch <span>AI</span></h1><p>Resume + Job Description → match score, gaps, next steps.</p>
+<button id="gear" class="ghost gear" type="button" aria-label="Settings">⚙ Settings</button>
+<section id="settings" hidden><b>Gemini API key</b><small>Your key stays in this browser (localStorage) — never stored on our backend. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></small><div class="linkrow"><input id="apikey" type="password" placeholder="Paste your Gemini API key" autocomplete="off"><button id="savekey" type="button">Save</button><button id="clearkey" type="button">Remove</button></div><small id="keystate"></small></section>
 <div class="grid">
 <section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume</b><small>or click to upload · .txt / .md</small></div><input type="file" id="rf" accept=".txt,.md" hidden><textarea id="resume" placeholder="…or paste resume text"></textarea></section>
 <section class="drop" data-t="jd"><div class="zone" data-f="jf"><b>⬆ Drop job description</b><small>or click to upload · .txt / .md</small></div><input type="file" id="jf" accept=".txt,.md" hidden><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>

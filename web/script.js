@@ -11,9 +11,9 @@ function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';d
 $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value.trim();
  if(!resume||!jd)return $('status').textContent='Paste both resume and job description.';
  $('go').disabled=true;$('status').textContent='Analyzing with Gemini…';
- try{const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd})});
+ try{const apiKey=localStorage.getItem('cm_gemini_key')||undefined;const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd,apiKey})});
   const d=await r.json();if(!r.ok)throw Error(d.error||r.status);show(d,'✦ Gemini analysis');}
- catch(e){show(local(resume,jd),'Gemini unavailable — local skill match shown.');}
+ catch(e){show(local(resume,jd),'Gemini unavailable — add your key in ⚙ Settings. Local skill match shown.');}
  $('go').disabled=false;};
 
 $('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click()};
@@ -21,3 +21,7 @@ for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventD
 
 for(const z of document.querySelectorAll('.zone'))z.onclick=()=>$(z.dataset.f).click();
 $('fetchjd').onclick=async()=>{const url=$('jdurl').value.trim();if(!url)return;$('status').textContent='Fetching job link…';try{const r=await fetch('/.netlify/functions/fetch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);$('jd').value=d.text;$('status').textContent='✅ Job description loaded from link.'}catch(e){$('status').textContent='Fetch failed: '+e.message}};
+const keyState=()=>$('keystate').textContent=localStorage.getItem('cm_gemini_key')?'✅ Key saved in this browser.':'No key saved — Gemini needs your key (or local match runs).';
+$('gear').onclick=()=>{$('settings').hidden=!$('settings').hidden;keyState()};
+$('savekey').onclick=()=>{const k=$('apikey').value.trim();if(!k)return;localStorage.setItem('cm_gemini_key',k);$('apikey').value='';keyState()};
+$('clearkey').onclick=()=>{localStorage.removeItem('cm_gemini_key');$('apikey').value='';keyState()};
