@@ -11,7 +11,7 @@
 <div class="chips"><span class="ok">✅ Python</span><span class="ok">✅ SQL</span><span class="ok">✅ REST API</span><span class="no">❌ Docker</span><span class="no">❌ AWS</span></div>
 <small>Matched vs missing — at a glance</small></div></section>
 <div class="grid" id="editor">
-<section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume PDF</b><small>or click to upload · PDF only</small></div><input type="file" id="rf" accept=".pdf,application/pdf" hidden><textarea id="resume" hidden></textarea></section>
+<section class="drop" data-t="resume"><input type="file" id="rf" class="vh" accept=".pdf,application/pdf"><label class="zone" for="rf"><b id="rzb">⬆ Drop your resume PDF</b><small id="rzs">or click to upload · PDF only</small></label><textarea id="resume" hidden></textarea></section>
 <section class="drop"><div class="zone" style="cursor:default"><b>Job description</b><small>paste text or fetch a live job link</small></div><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>
 </div>
 <div class="cta"><button id="sample" class="ghost">Try sample</button><button id="go">✦ Analyze match</button></div><p id="status" role="status"></p>

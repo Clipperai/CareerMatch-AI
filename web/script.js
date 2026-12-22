@@ -3,19 +3,24 @@ const store={get(){try{return localStorage.getItem('cm_gemini_key')}catch{return
  set(v){try{localStorage.setItem('cm_gemini_key',v);return true}catch{return false}},
  del(){try{localStorage.removeItem('cm_gemini_key')}catch{}}};
 let pdfjs;
+const CDNS=[['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],
+ ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js']];
+async function getPdfjs(){if(pdfjs)return pdfjs;let err;
+ for(const [src,worker] of CDNS){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(Error('CDN load failed'));document.head.append(sc);});
+   if(!window.pdfjsLib)throw Error('pdf.js missing');pdfjs=window.pdfjsLib;pdfjs.GlobalWorkerOptions.workerSrc=worker;return pdfjs;}catch(e){err=e;}}
+ throw err||Error('pdf.js load failed');}
+const zoneMsg=(b,s)=>{$('rzb').textContent=b;$('rzs').textContent=s;$('status').textContent=s;};
 async function loadPdf(f){if(!f)return;
- if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return $('status').textContent='Resume PDF only — please upload a .pdf file.';
- if(f.size>10e6)return $('status').textContent='PDF too large (max 10 MB).';
- $('status').textContent='Reading PDF…';
- try{
-  if(!pdfjs){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc);});
-   pdfjs=window.pdfjsLib;pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
-  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let text='';
+ if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return zoneMsg('⬆ Drop your resume PDF','Resume PDF only — please upload a .pdf file.');
+ if(f.size>10e6)return zoneMsg('⬆ Drop your resume PDF','PDF too large (max 10 MB).');
+ zoneMsg('⏳ Reading PDF…',f.name);
+ try{const lib=await getPdfjs();
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let text='';
   for(let i=1;i<=doc.numPages;i++){const c=await (await doc.getPage(i)).getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n';}
   if(!text.trim())throw Error('no text found (scanned PDF?)');
-  $('resume').value=text;$('status').textContent='✅ '+f.name+' loaded ('+doc.numPages+' page'+(doc.numPages>1?'s':'')+').';
- }catch(e){$('resume').value='';$('status').textContent='Could not read PDF: '+String(e.message||e).slice(0,120);}}
-$('rf').onchange=async e=>{await loadPdf(e.target.files[0]);e.target.value='';};
+  $('resume').value=text;zoneMsg('✅ Resume loaded',f.name+' ('+doc.numPages+' page'+(doc.numPages>1?'s':'')+') — click to change');
+ }catch(e){$('resume').value='';zoneMsg('⬆ Drop your resume PDF','Could not read PDF: '+String(e.message||e).slice(0,120)+' — click to retry');}}
+$('rf').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];await loadPdf(f);e.target.value='';});
 const SKILLS=['python','javascript','typescript','java','c++','sql','html','css','react','node','express','flask','django','fastapi','git','github','docker','aws','azure','gcp','linux','rest api','api','mongodb','postgresql','mysql','machine learning','deep learning','nlp','llm','gemini','openai','streamlit','pandas','numpy','tensorflow','pytorch','kubernetes','ci/cd','agile','communication','problem solving','data structures','algorithms','oop','dbms','operating systems','computer networks'];
 const found=t=>SKILLS.filter(s=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'([^a-z]|$)','i').test(t));
 function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J.filter(s=>!R.includes(s));
@@ -44,10 +49,8 @@ $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value
 $('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click();};
 for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
  el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
- el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');await loadPdf(e.dataTransfer.files[0]);};}
-for(const z of document.querySelectorAll('.zone')){z.tabIndex=0;z.setAttribute('role','button');
- z.onclick=()=>$(z.dataset.f).click();
- z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click();}};}
+ el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');
+  if(el.dataset.t==='resume')await loadPdf(e.dataTransfer.files&&e.dataTransfer.files[0]);};}
 $('fetchjd').onclick=async()=>{let url=$('jdurl').value.trim();
  if(!url){$('status').textContent='Paste a job link first.';return $('jdurl').focus();}
  if(!/^https?:\/\//i.test(url))url='https://'+url;
