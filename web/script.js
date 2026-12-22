@@ -2,11 +2,20 @@ const $=id=>document.getElementById(id);
 const store={get(){try{return localStorage.getItem('cm_gemini_key')}catch{return null}},
  set(v){try{localStorage.setItem('cm_gemini_key',v);return true}catch{return false}},
  del(){try{localStorage.removeItem('cm_gemini_key')}catch{}}};
-async function load(f,t){if(!f)return;
- if(!/\.(txt|md)$/i.test(f.name)&&!f.type.startsWith('text/'))return $('status').textContent='Only .txt / .md files — for PDF/DOCX, paste the text.';
- if(f.size>1e6)return $('status').textContent='File too large (max 1 MB text).';
- $(t).value=await f.text();$('status').textContent='✅ '+f.name+' loaded.';}
-for(const [f,t] of [['rf','resume'],['jf','jd']])$(f).onchange=async e=>{await load(e.target.files[0],t);e.target.value='';};
+let pdfjs;
+async function loadPdf(f){if(!f)return;
+ if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return $('status').textContent='Resume PDF only — please upload a .pdf file.';
+ if(f.size>10e6)return $('status').textContent='PDF too large (max 10 MB).';
+ $('status').textContent='Reading PDF…';
+ try{
+  if(!pdfjs){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc);});
+   pdfjs=window.pdfjsLib;pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let text='';
+  for(let i=1;i<=doc.numPages;i++){const c=await (await doc.getPage(i)).getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n';}
+  if(!text.trim())throw Error('no text found (scanned PDF?)');
+  $('resume').value=text;$('status').textContent='✅ '+f.name+' loaded ('+doc.numPages+' page'+(doc.numPages>1?'s':'')+').';
+ }catch(e){$('resume').value='';$('status').textContent='Could not read PDF: '+String(e.message||e).slice(0,120);}}
+$('rf').onchange=async e=>{await loadPdf(e.target.files[0]);e.target.value='';};
 const SKILLS=['python','javascript','typescript','java','c++','sql','html','css','react','node','express','flask','django','fastapi','git','github','docker','aws','azure','gcp','linux','rest api','api','mongodb','postgresql','mysql','machine learning','deep learning','nlp','llm','gemini','openai','streamlit','pandas','numpy','tensorflow','pytorch','kubernetes','ci/cd','agile','communication','problem solving','data structures','algorithms','oop','dbms','operating systems','computer networks'];
 const found=t=>SKILLS.filter(s=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'([^a-z]|$)','i').test(t));
 function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J.filter(s=>!R.includes(s));
@@ -23,7 +32,7 @@ function show(d,note){const score=Math.max(0,Math.min(100,Math.round(+d.score)||
  $('status').textContent=note;$('out').scrollIntoView({behavior:'smooth',block:'start'});}
 $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value.trim();
  if(!resume||!jd){$('out').hidden=true;$('empty').hidden=false;
-  $('status').textContent='Paste both resume and job description.';return $(resume?'jd':'resume').focus();}
+  $('status').textContent='Upload your resume PDF and add the job description.';return resume?$('jd').focus():$('rf').click();}
  $('go').disabled=$('sample').disabled=true;$('empty').hidden=true;$('skel').hidden=false;$('out').hidden=true;$('status').textContent='Analyzing…';
  try{const apiKey=store.get()||undefined;
   const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd,apiKey})});
@@ -35,7 +44,7 @@ $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value
 $('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click();};
 for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
  el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
- el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');await load(e.dataTransfer.files[0],el.dataset.t);};}
+ el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');await loadPdf(e.dataTransfer.files[0]);};}
 for(const z of document.querySelectorAll('.zone')){z.tabIndex=0;z.setAttribute('role','button');
  z.onclick=()=>$(z.dataset.f).click();
  z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click();}};}

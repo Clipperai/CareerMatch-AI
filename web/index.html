@@ -5,17 +5,17 @@
 <section class="hero"><div class="heroL"><span class="badge">✦ For job seekers · No sign-up</span>
 <h1>Know your match.<br><span>Before you apply.</span></h1>
 <p>Drop your resume and the job description — get a match score, matched &amp; missing skills, gaps and next steps.</p>
-<div class="choose" onclick="document.getElementById('editor').scrollIntoView({behavior:'smooth'})"><i>⬆</i><div><b>Drop resume + job</b><small>.txt / .md, paste text, or fetch a live job link</small></div><span>Start matching</span></div>
+<div class="choose" onclick="document.getElementById('editor').scrollIntoView({behavior:'smooth'})"><i>⬆</i><div><b>Drop resume + job</b><small>PDF resume · paste job description or fetch a live job link</small></div><span>Start matching</span></div>
 <div class="trust"><b>Match score</b><b>Skill gaps</b><b>JD link fetch</b><b>Gemini + local</b></div></div>
 <div class="preview" aria-hidden="true"><div class="ring demo"><b>78%</b></div><small>match score · target 75–80%</small>
 <div class="chips"><span class="ok">✅ Python</span><span class="ok">✅ SQL</span><span class="ok">✅ REST API</span><span class="no">❌ Docker</span><span class="no">❌ AWS</span></div>
 <small>Matched vs missing — at a glance</small></div></section>
 <div class="grid" id="editor">
-<section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume</b><small>or click to upload · .txt / .md</small></div><input type="file" id="rf" accept=".txt,.md" hidden><textarea id="resume" placeholder="…or paste resume text"></textarea></section>
-<section class="drop" data-t="jd"><div class="zone" data-f="jf"><b>⬆ Drop job description</b><small>or click to upload · .txt / .md</small></div><input type="file" id="jf" accept=".txt,.md" hidden><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>
+<section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume PDF</b><small>or click to upload · PDF only</small></div><input type="file" id="rf" accept=".pdf,application/pdf" hidden><textarea id="resume" hidden></textarea></section>
+<section class="drop"><div class="zone" style="cursor:default"><b>Job description</b><small>paste text or fetch a live job link</small></div><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>
 </div>
 <div class="cta"><button id="sample" class="ghost">Try sample</button><button id="go">✦ Analyze match</button></div><p id="status" role="status"></p>
-<div id="empty">📄 Drop resume + job → your score appears here.</div><div id="skel" hidden><div class="sk ring-sk"></div><div class="sk"></div><div class="sk"></div></div><section id="out" hidden><nav class="tabs"><button data-tab="all" class="on">All</button><button data-tab="matched">Matched</button><button data-tab="missing">Missing</button><button data-tab="gaps">Gaps</button><button data-tab="recs">Next steps</button></nav>
+<div id="empty">📄 Upload resume PDF + job description → your score appears here.</div><div id="skel" hidden><div class="sk ring-sk"></div><div class="sk"></div><div class="sk"></div></div><section id="out" hidden><nav class="tabs"><button data-tab="all" class="on">All</button><button data-tab="matched">Matched</button><button data-tab="missing">Missing</button><button data-tab="gaps">Gaps</button><button data-tab="recs">Next steps</button></nav>
 <div class="score"><div class="ring"><b id="score">–</b></div><small>match score · target 75–80%</small></div>
 <div class="grid">
 <div data-pane="matched"><h2>✅ Matched</h2><ul id="matched"></ul></div>
@@ -24,7 +24,7 @@
 <div data-pane="recs"><h2>🚀 Recommendations</h2><ul id="recs"></ul></div>
 </div></section>
 <section class="sec"><h2>Resume in. Score out.</h2><p>Three moves, no guesswork.</p><div class="grid3">
-<div class="feat"><em>01</em><h3>1 · Drop both</h3><p>Resume + job description — upload, paste, or fetch the job from its live link.</p></div>
+<div class="feat"><em>01</em><h3>1 · Drop both</h3><p>Upload your resume PDF, then paste the job description or fetch it from its live link.</p></div>
 <div class="feat"><em>02</em><h3>2 · Get scored</h3><p>Gemini analyzes the match; no key? A local skill match runs right in your browser.</p></div>
 <div class="feat"><em>03</em><h3>3 · Close the gaps</h3><p>See missing skills, top gaps and concrete next steps before you hit apply.</p></div></div></section>
 <section class="sec"><h2>What's inside</h2><p>Only what CareerMatch AI actually does today — nothing padded.</p><div class="grid3">
