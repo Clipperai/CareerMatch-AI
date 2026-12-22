@@ -1,9 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerMatch AI</title><link rel="stylesheet" href="styles.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerMatch AI — Resume Match Score</title><link rel="stylesheet" href="styles.css"></head>
 <body><main>
 <nav class="top"><b>✦ CareerMatch <span>AI</span></b><span class="navlinks"><a href="#">Home</a><button id="gear" class="ghost gear" type="button" aria-label="Settings">⚙ Settings</button></span></nav>
-<header class="hero"><span class="badge">✦ AI Resume Match</span><h1>CareerMatch <span>AI</span></h1><p>Resume + Job Description → match score, gaps, next steps.</p>
-</header><ol class="steps"><li><b>1</b>Drop resume</li><li><b>2</b>Add job / link</li><li><b>3</b>Get score</li></ol><section id="settings" hidden><b>Gemini API key</b><small>Your key stays in this browser (localStorage) — never stored on our backend. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></small><div class="linkrow"><input id="apikey" type="password" placeholder="Paste your Gemini API key" autocomplete="off"><button id="savekey" type="button">Save</button><button id="clearkey" type="button">Remove</button></div><small id="keystate"></small></section>
-<div class="grid">
+<section id="settings" hidden><b>Gemini API key</b><small>Your key stays in this browser (localStorage) — never stored on our backend. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></small><div class="linkrow"><input id="apikey" type="password" placeholder="Paste your Gemini API key" autocomplete="off"><button id="savekey" type="button">Save</button><button id="clearkey" class="ghost" type="button">Remove</button></div><small id="keystate"></small></section>
+<section class="hero"><div class="heroL"><span class="badge">✦ For job seekers · No sign-up</span>
+<h1>Know your match.<br><span>Before you apply.</span></h1>
+<p>Drop your resume and the job description — get a match score, matched &amp; missing skills, gaps and next steps.</p>
+<div class="choose" onclick="document.getElementById('editor').scrollIntoView({behavior:'smooth'})"><i>⬆</i><div><b>Drop resume + job</b><small>.txt / .md, paste text, or fetch a live job link</small></div><span>Start matching</span></div>
+<div class="trust"><b>Match score</b><b>Skill gaps</b><b>JD link fetch</b><b>Gemini + local</b></div></div>
+<div class="preview" aria-hidden="true"><div class="ring demo"><b>78%</b></div><small>match score · target 75–80%</small>
+<div class="chips"><span class="ok">✅ Python</span><span class="ok">✅ SQL</span><span class="ok">✅ REST API</span><span class="no">❌ Docker</span><span class="no">❌ AWS</span></div>
+<small>Matched vs missing — at a glance</small></div></section>
+<div class="grid" id="editor">
 <section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume</b><small>or click to upload · .txt / .md</small></div><input type="file" id="rf" accept=".txt,.md" hidden><textarea id="resume" placeholder="…or paste resume text"></textarea></section>
 <section class="drop" data-t="jd"><div class="zone" data-f="jf"><b>⬆ Drop job description</b><small>or click to upload · .txt / .md</small></div><input type="file" id="jf" accept=".txt,.md" hidden><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>
 </div>
@@ -16,4 +23,15 @@
 <div data-pane="gaps"><h2>🎯 Skill gaps</h2><ul id="gaps"></ul></div>
 <div data-pane="recs"><h2>🚀 Recommendations</h2><ul id="recs"></ul></div>
 </div></section>
-<footer><b>✦ CareerMatch AI</b><span>Resume match · Gemini</span><nav><a href="https://github.com/Clipperai/CareerMatch-AI" target="_blank" rel="noopener">GitHub</a></nav><small>© 2026 CareerMatch AI. All rights reserved. · Privacy: your resume, job text and API key stay in your browser — never stored on our backend.</small></footer></main><script src="script.js"></script></body></html>
+<section class="sec"><h2>Resume in. Score out.</h2><p>Three moves, no guesswork.</p><div class="grid3">
+<div class="feat"><em>01</em><h3>1 · Drop both</h3><p>Resume + job description — upload, paste, or fetch the job from its live link.</p></div>
+<div class="feat"><em>02</em><h3>2 · Get scored</h3><p>Gemini analyzes the match; no key? A local skill match runs right in your browser.</p></div>
+<div class="feat"><em>03</em><h3>3 · Close the gaps</h3><p>See missing skills, top gaps and concrete next steps before you hit apply.</p></div></div></section>
+<section class="sec"><h2>What's inside</h2><p>Only what CareerMatch AI actually does today — nothing padded.</p><div class="grid3">
+<div class="feat"><em>✦</em><h3>Gemini analysis</h3><p>Match score, matched &amp; missing skills, gaps and recommendations.</p></div>
+<div class="feat"><em>✦</em><h3>Local fallback</h3><p>No key or Gemini down — instant in-browser skill matching still scores you.</p></div>
+<div class="feat"><em>✦</em><h3>Job link fetch</h3><p>Paste a live job URL and the description fills itself in.</p></div>
+<div class="feat"><em>✦</em><h3>Score ring + tabs</h3><p>One score against the 75–80% target, filtered by matched, missing, gaps, steps.</p></div>
+<div class="feat"><em>✦</em><h3>Your key, your browser</h3><p>Gemini key lives in ⚙ Settings on your device — never on our backend.</p></div>
+<div class="feat"><em>✦</em><h3>Try sample</h3><p>One tap loads a sample resume + job so you see a real report first.</p></div></div></section>
+<footer><div><b>✦ CareerMatch <span>AI</span></b><p>Resume match score, gaps &amp; next steps. Gemini + local.</p></div><nav><a href="https://github.com/Clipperai/CareerMatch-AI" target="_blank" rel="noopener">GitHub</a></nav><small>© 2026 CareerMatch AI. All rights reserved. · Privacy: your resume, job text and API key stay in your browser — never stored on our backend.</small></footer></main><script src="script.js"></script></body></html>
