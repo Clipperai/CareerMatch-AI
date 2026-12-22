@@ -16,3 +16,5 @@ footer{text-align:center;color:#64748b;padding:28px 0 8px;font-size:14px}
 @media(max-width:700px){main{padding:20px 12px}textarea{height:160px}.zone{padding:22px 10px}.tabs button{padding:7px 10px;font-size:13px}.cta{grid-template-columns:1fr 1.4fr}}
 .top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px}.top span{color:#6ee7a0}.top a,footer a{color:#9aa7ba;text-decoration:none}.top a:hover,footer a:hover{color:#6ee7a0}
 footer{display:grid;gap:6px;justify-items:center;border-top:1px solid #263248;margin-top:28px;padding:24px 0 8px}footer small{color:#64748b;max-width:560px;line-height:1.5}
+
+.navlinks{display:flex;gap:14px;align-items:center}.navlinks button.gear{margin:0;padding:8px 14px}
