@@ -2,8 +2,8 @@
 <body><main>
 <h1>CareerMatch <span>AI</span></h1><p>Resume + Job Description → match score, gaps, next steps.</p>
 <div class="grid">
-<section class="drop" data-t="resume"><label>Resume <input type="file" id="rf" accept=".txt,.md"></label><textarea id="resume" placeholder="Paste resume text..."></textarea></section>
-<section class="drop" data-t="jd"><label>Job Description <input type="file" id="jf" accept=".txt,.md"></label><textarea id="jd" placeholder="Paste job description..."></textarea></section>
+<section class="drop" data-t="resume"><div class="zone" data-f="rf"><b>⬆ Drop your resume</b><small>or click to upload · .txt / .md</small></div><input type="file" id="rf" accept=".txt,.md" hidden><textarea id="resume" placeholder="…or paste resume text"></textarea></section>
+<section class="drop" data-t="jd"><div class="zone" data-f="jf"><b>⬆ Drop job description</b><small>or click to upload · .txt / .md</small></div><input type="file" id="jf" accept=".txt,.md" hidden><div class="linkrow"><input id="jdurl" type="url" placeholder="🔗 Paste live job link (URL)"><button id="fetchjd" type="button">Fetch</button></div><textarea id="jd" placeholder="…or paste job description"></textarea></section>
 </div>
 <button id="sample" class="ghost">Try sample</button><button id="go">✦ Analyze match</button><p id="status" role="status"></p>
 <section id="out" hidden>

@@ -18,3 +18,6 @@ $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value
 
 $('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click()};
 for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');const f=e.dataTransfer.files[0];if(f)$(el.dataset.t).value=await f.text()};}
+
+for(const z of document.querySelectorAll('.zone'))z.onclick=()=>$(z.dataset.f).click();
+$('fetchjd').onclick=async()=>{const url=$('jdurl').value.trim();if(!url)return;$('status').textContent='Fetching job link…';try{const r=await fetch('/.netlify/functions/fetch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);$('jd').value=d.text;$('status').textContent='✅ Job description loaded from link.'}catch(e){$('status').textContent='Fetch failed: '+e.message}};
