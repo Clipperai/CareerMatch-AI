@@ -10,11 +10,11 @@ function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';d
  $('status').textContent=note;}
 $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value.trim();
  if(!resume||!jd)return $('status').textContent='Paste both resume and job description.';
- $('go').disabled=true;$('status').textContent='Analyzing with Gemini…';
+ $('go').disabled=true;$('empty').hidden=true;$('skel').hidden=false;$('out').hidden=true;$('status').textContent='Analyzing with Gemini…';
  try{const apiKey=localStorage.getItem('cm_gemini_key')||undefined;const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd,apiKey})});
   const d=await r.json();if(!r.ok)throw Error(d.error||r.status);show(d,'✦ Gemini analysis');}
  catch(e){show(local(resume,jd),'Gemini unavailable — add your key in ⚙ Settings. Local skill match shown.');}
- $('go').disabled=false;};
+ $('go').disabled=false;$('skel').hidden=true;};
 
 $('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click()};
 for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');const f=e.dataTransfer.files[0];if(f)$(el.dataset.t).value=await f.text()};}
@@ -25,3 +25,4 @@ const keyState=()=>$('keystate').textContent=localStorage.getItem('cm_gemini_key
 $('gear').onclick=()=>{$('settings').hidden=!$('settings').hidden;keyState()};
 $('savekey').onclick=()=>{const k=$('apikey').value.trim();if(!k)return;localStorage.setItem('cm_gemini_key',k);$('apikey').value='';keyState()};
 $('clearkey').onclick=()=>{localStorage.removeItem('cm_gemini_key');$('apikey').value='';keyState()};
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=b.dataset.tab!=='all'&&p.dataset.pane!==b.dataset.tab)};
