@@ -1,28 +1,60 @@
 const $=id=>document.getElementById(id);
-for(const [f,t] of [['rf','resume'],['jf','jd']]) $(f).onchange=async e=>{if(e.target.files[0])$(t).value=await e.target.files[0].text()};
+const store={get(){try{return localStorage.getItem('cm_gemini_key')}catch{return null}},
+ set(v){try{localStorage.setItem('cm_gemini_key',v);return true}catch{return false}},
+ del(){try{localStorage.removeItem('cm_gemini_key')}catch{}}};
+async function load(f,t){if(!f)return;
+ if(!/\.(txt|md)$/i.test(f.name)&&!f.type.startsWith('text/'))return $('status').textContent='Only .txt / .md files — for PDF/DOCX, paste the text.';
+ if(f.size>1e6)return $('status').textContent='File too large (max 1 MB text).';
+ $(t).value=await f.text();$('status').textContent='✅ '+f.name+' loaded.';}
+for(const [f,t] of [['rf','resume'],['jf','jd']])$(f).onchange=async e=>{await load(e.target.files[0],t);e.target.value='';};
 const SKILLS=['python','javascript','typescript','java','c++','sql','html','css','react','node','express','flask','django','fastapi','git','github','docker','aws','azure','gcp','linux','rest api','api','mongodb','postgresql','mysql','machine learning','deep learning','nlp','llm','gemini','openai','streamlit','pandas','numpy','tensorflow','pytorch','kubernetes','ci/cd','agile','communication','problem solving','data structures','algorithms','oop','dbms','operating systems','computer networks'];
 const found=t=>SKILLS.filter(s=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'([^a-z]|$)','i').test(t));
 function local(r,j){const R=found(r),J=found(j),m=J.filter(s=>R.includes(s)),x=J.filter(s=>!R.includes(s));
- return{score:J.length?Math.round(m.length/J.length*100):0,matched:m,missing:x,gaps:x.slice(0,3),recommendations:x.slice(0,3).map(s=>`Learn ${s} + build one project using it`)||['Tailor resume bullets to this JD']};}
-function show(d,note){$('out').hidden=false;$('score').textContent=d.score+'%';document.querySelector('.ring').style.setProperty('--p',d.score);
+ return{score:J.length?Math.round(m.length/J.length*100):0,matched:m,missing:x,
+  gaps:x.length?x.slice(0,3):['No major gaps found'],
+  recommendations:x.length?x.slice(0,3).map(s=>`Learn ${s} + build one project using it`):['Tailor resume bullets to this JD']};}
+const arr=a=>Array.isArray(a)?a.map(String):a?[String(a)]:[];
+function show(d,note){const score=Math.max(0,Math.min(100,Math.round(+d.score)||0));
+ $('out').hidden=false;$('score').textContent=score+'%';document.querySelector('.ring').style.setProperty('--p',score);
  for(const [id,a] of [['matched',d.matched],['missing',d.missing],['gaps',d.gaps],['recs',d.recommendations]])
-  $(id).innerHTML=(a?.length?a:['—']).map(x=>`<li>${String(x).replace(/[<>&]/g,'')}</li>`).join('');
- $('status').textContent=note;}
+  $(id).innerHTML=(arr(a).length?arr(a):['—']).map(x=>`<li>${x.replace(/[<>&]/g,'')}</li>`).join('');
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='all'));
+ document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=false);
+ $('status').textContent=note;$('out').scrollIntoView({behavior:'smooth',block:'start'});}
 $('go').onclick=async()=>{const resume=$('resume').value.trim(),jd=$('jd').value.trim();
- if(!resume||!jd)return $('status').textContent='Paste both resume and job description.';
- $('go').disabled=true;$('empty').hidden=true;$('skel').hidden=false;$('out').hidden=true;$('status').textContent='Analyzing with Gemini…';
- try{const apiKey=localStorage.getItem('cm_gemini_key')||undefined;const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd,apiKey})});
-  const d=await r.json();if(!r.ok)throw Error(d.error||r.status);show(d,'✦ Gemini analysis');}
- catch(e){show(local(resume,jd),'Gemini unavailable — add your key in ⚙ Settings. Local skill match shown.');}
- $('go').disabled=false;$('skel').hidden=true;};
-
-$('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click()};
-for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');const f=e.dataTransfer.files[0];if(f)$(el.dataset.t).value=await f.text()};}
-
-for(const z of document.querySelectorAll('.zone'))z.onclick=()=>$(z.dataset.f).click();
-$('fetchjd').onclick=async()=>{const url=$('jdurl').value.trim();if(!url)return;$('status').textContent='Fetching job link…';try{const r=await fetch('/.netlify/functions/fetch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);$('jd').value=d.text;$('status').textContent='✅ Job description loaded from link.'}catch(e){$('status').textContent='Fetch failed: '+e.message}};
-const keyState=()=>$('keystate').textContent=localStorage.getItem('cm_gemini_key')?'✅ Key saved in this browser.':'No key saved — Gemini needs your key (or local match runs).';
-$('gear').onclick=()=>{$('settings').hidden=!$('settings').hidden;keyState()};
-$('savekey').onclick=()=>{const k=$('apikey').value.trim();if(!k)return;localStorage.setItem('cm_gemini_key',k);$('apikey').value='';keyState()};
-$('clearkey').onclick=()=>{localStorage.removeItem('cm_gemini_key');$('apikey').value='';keyState()};
-for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=b.dataset.tab!=='all'&&p.dataset.pane!==b.dataset.tab)};
+ if(!resume||!jd){$('out').hidden=true;$('empty').hidden=false;
+  $('status').textContent='Paste both resume and job description.';return $(resume?'jd':'resume').focus();}
+ $('go').disabled=$('sample').disabled=true;$('empty').hidden=true;$('skel').hidden=false;$('out').hidden=true;$('status').textContent='Analyzing…';
+ try{const apiKey=store.get()||undefined;
+  const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume,jd,apiKey})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||('HTTP '+r.status));show(d,'✦ Gemini analysis');}
+ catch(e){show(local(resume,jd),store.get()
+   ?'Gemini failed ('+String(e.message||e).slice(0,120)+') — local skill match shown.'
+   :'Gemini unavailable — add your key in ⚙ Settings. Local skill match shown.');}
+ $('go').disabled=$('sample').disabled=false;$('skel').hidden=true;};
+$('sample').onclick=()=>{$('resume').value='Python, SQL, Flask, Git, REST API, HTML, CSS, JavaScript. Built AI projects with Gemini.';$('jd').value='Need Python, SQL, Docker, AWS, REST API, React, Git. CI/CD experience preferred.';$('go').click();};
+for(const el of document.querySelectorAll('.drop')){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
+ el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
+ el.ondrop=async e=>{e.preventDefault();el.classList.remove('over');await load(e.dataTransfer.files[0],el.dataset.t);};}
+for(const z of document.querySelectorAll('.zone')){z.tabIndex=0;z.setAttribute('role','button');
+ z.onclick=()=>$(z.dataset.f).click();
+ z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click();}};}
+$('fetchjd').onclick=async()=>{let url=$('jdurl').value.trim();
+ if(!url){$('status').textContent='Paste a job link first.';return $('jdurl').focus();}
+ if(!/^https?:\/\//i.test(url))url='https://'+url;
+ $('fetchjd').disabled=true;$('status').textContent='Fetching job link…';
+ try{const r=await fetch('/.netlify/functions/fetch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+  $('jd').value=d.text;$('status').textContent='✅ Job description loaded from link.';}
+ catch(e){$('status').textContent='Fetch failed: '+String(e.message||e).slice(0,160)+' — paste the JD text instead.';}
+ $('fetchjd').disabled=false;};
+$('jdurl').onkeydown=e=>{if(e.key==='Enter')$('fetchjd').click();};
+const keyState=()=>$('keystate').textContent=store.get()?'✅ Key saved in this browser.':'No key saved — Gemini needs your key (or local match runs).';
+$('gear').onclick=()=>{$('settings').hidden=!$('settings').hidden;keyState();};
+$('savekey').onclick=()=>{const k=$('apikey').value.trim();
+ if(!k)return $('keystate').textContent='Paste a key first.';
+ if(!store.set(k))return $('keystate').textContent='Browser blocked storage — key not saved.';
+ $('apikey').value='';keyState();};
+$('apikey').onkeydown=e=>{if(e.key==='Enter')$('savekey').click();};
+$('clearkey').onclick=()=>{store.del();$('apikey').value='';keyState();};
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=b.dataset.tab!=='all'&&p.dataset.pane!==b.dataset.tab);};

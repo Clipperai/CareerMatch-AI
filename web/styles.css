@@ -12,3 +12,5 @@ button.gear{width:auto;margin:0 0 14px;padding:9px 16px;font-size:15px}#settings
 .sk{height:18px;border-radius:8px;margin:14px auto;max-width:520px;background:linear-gradient(90deg,#1e293b,#334155,#1e293b);background-size:200%;animation:sh 1.2s infinite}.ring-sk{width:150px;height:150px;border-radius:50%}@keyframes sh{to{background-position:-200%}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px}.tabs button{width:auto;margin:0;padding:8px 14px;font-size:14px;background:#1e293b;color:#e8edf5;box-shadow:none}.tabs button.on{background:#6ee7a0;color:#06210f}
 footer{text-align:center;color:#64748b;padding:28px 0 8px;font-size:14px}
+.linkrow{flex-wrap:wrap}.linkrow input{flex:1 1 160px;min-width:0}
+@media(max-width:700px){main{padding:20px 12px}textarea{height:160px}.zone{padding:22px 10px}.tabs button{padding:7px 10px;font-size:13px}.cta{grid-template-columns:1fr 1.4fr}}
